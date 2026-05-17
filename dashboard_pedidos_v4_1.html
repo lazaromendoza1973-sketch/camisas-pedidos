@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Pedidos — Camisetas 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;padding:16px;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#c0392b,#e74c3c);border-radius:16px;padding:24px;margin-bottom:14px;text-align:center;color:#fff}
+.hero h1{font-size:1.4rem;font-weight:700;margin-bottom:5px}
+.hero p{font-size:12px;opacity:.88;margin-bottom:14px}
+.btn-form{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#c0392b;border:none;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.auto-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:11px;margin-top:10px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat-n{font-size:1.8rem;font-weight:700;color:#222}
+.stat-n.red{color:#c0392b}.stat-n.blue{color:#2980b9}.stat-n.green{color:#27ae60}
+.stat-l{font-size:11px;color:#888;margin-top:2px}
+
+.card{background:#fff;border:1px solid #e8e8e8;border-radius:14px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:700;color:#222}
+
+.filter-row{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.filter-btn{padding:5px 13px;border:1px solid #ddd;border-radius:20px;font-size:12px;cursor:pointer;background:#fff;color:#666;transition:all .15s}
+.filter-btn.active{border-color:#c0392b;background:#c0392b;color:#fff;font-weight:700}
+
+.btn-refresh{background:#f5f5f5;border:1px solid #ddd;border-radius:8px;padding:6px 12px;font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-refresh:hover{background:#eee}
+.btn-refresh:disabled{opacity:.5;pointer-events:none}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f8f8f8;padding:9px 10px;text-align:left;font-weight:600;color:#555;border-bottom:2px solid #eee;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f0f0f0;color:#333;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.drow{cursor:pointer}
+tr.drow:hover td{background:#fafafa}
+
+.badge{display:inline-block;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;white-space:nowrap}
+.bp{background:#fff3cd;color:#856404}
+.bpag{background:#d4edda;color:#155724}
+.benv{background:#cce5ff;color:#004085}
+.bok{background:#d1e7dd;color:#0f5132}
+
+.cam-name{font-weight:600;color:#222}
+.cam-sub{font-size:10px;color:#888;margin-top:1px}
+.det-row{display:none;background:#f9f9f9}
+.det-row td{padding:10px 16px}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;font-size:11px;color:#555;line-height:1.7}
+.det-grid b{color:#333}
+
+.empty{text-align:center;padding:30px;color:#aaa;font-size:13px;line-height:1.8}
+.loading-msg{text-align:center;padding:28px;font-size:13px;color:#888}
+.last-upd{font-size:11px;color:#bbb;text-align:right;margin-top:8px}
+.sheets-link{display:flex;align-items:center;gap:6px;font-size:12px;color:#888;text-decoration:none;margin-top:10px;justify-content:center}
+.sheets-link:hover{color:#c0392b}
+.info-box{background:#f8f9fa;border:1px solid #eee;border-radius:10px;padding:12px 14px;font-size:12px;color:#666;line-height:1.9}
+.info-box b{color:#333}
+
+@media(max-width:580px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  th,td{padding:7px 6px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>🎽 Panel de Pedidos — Camisetas 2026</h1>
+    <p>Gestiona en tiempo real todos los pedidos recibidos</p>
+    <a class="btn-form" href="https://forms.gle/fk5hhxmh9YhN7CPPA" target="_blank">📋 Abrir formulario de pedido</a>
+    <div><div class="auto-badge">🔄 Actualización automática cada 60s</div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="st-total">—</div><div class="stat-l">Total pedidos</div></div>
+    <div class="stat"><div class="stat-n red" id="st-pend">—</div><div class="stat-l">⏳ Pendientes</div></div>
+    <div class="stat"><div class="stat-n blue" id="st-env">—</div><div class="stat-l">📦 Enviados</div></div>
+    <div class="stat"><div class="stat-n green" id="st-ok">—</div><div class="stat-l">✅ Entregados</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">📦 Pedidos recibidos</span>
+      <button class="btn-refresh" id="btnRef" onclick="cargar()">🔄 Actualizar</button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filtrar('todos',this)">Todos</button>
+      <button class="filter-btn" onclick="filtrar('Pendiente',this)">⏳ Pendientes</button>
+      <button class="filter-btn" onclick="filtrar('Pagado',this)">💰 Pagados</button>
+      <button class="filter-btn" onclick="filtrar('Enviado',this)">📦 Enviados</button>
+      <button class="filter-btn" onclick="filtrar('Entregado',this)">✅ Entregados</button>
+    </div>
+    <div class="table-wrap" id="tcont"><div class="loading-msg">⏳ Conectando con la base de datos...</div></div>
+    <div class="last-upd" id="lupd"></div>
+    <a class="sheets-link" href="https://docs.google.com/spreadsheets/d/1ljX6oO08aGKeBfMSDdQIZDIs6vxSaiGvQWgYAUjb0hE/edit" target="_blank">📊 Ver hoja completa en Google Sheets →</a>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">⚙️ Cómo gestionar los estados</div>
+    <div class="info-box">
+      <b>1. Nuevo pedido →</b> aparece automáticamente como <span class="badge bp">Pendiente</span><br>
+      <b>2. Cliente paga →</b> en Google Sheets añade columna <b>"Estado"</b> (columna AE) y escribe <span class="badge bpag">Pagado</span><br>
+      <b>3. Enviado por CTT →</b> cambia a <span class="badge benv">Enviado</span><br>
+      <b>4. Entregado →</b> cambia a <span class="badge bok">Entregado</span><br><br>
+      💡 <b>Truco:</b> Selecciona celdas de la columna Estado → <b>Datos → Validación de datos → Lista de elementos:</b> Pendiente,Pagado,Enviado,Entregado — así cambias con un solo clic.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIGURACIÓN ─────────────────────────────────────────
+var API = 'https://script.google.com/macros/s/AKfycby8jR-M6RNmLGvKpHPN5JHhjIIh3fNHo-IsBOJd4gGgKdwWXcpTlbrLWjVY4FUyteqP/exec';
+// ──────────────────────────────────────────────────────────
+
+var todos = [];
+var filtro = 'todos';
+
+function bc(e){
+  if(!e||e==='Pendiente') return 'bp';
+  if(e==='Pagado')        return 'bpag';
+  if(e==='Enviado')       return 'benv';
+  if(e==='Entregado')     return 'bok';
+  return 'bp';
+}
+
+function fmtCamiseta(p){
+  // Columnas reales del Forms:
+  // tipo=col2, seleccion=col3, clubPais=col4, club=col5, otro=col6, color=col8
+  var cam = p.otro || p.club ||
+    (p.tipo.indexOf('elecci')!==-1
+      ? 'Selección ' + (p.seleccion||'').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ]/g,'').trim()
+      : (p.clubPais||'Club local').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ]/g,'').trim());
+  if(p.color) cam += ' — ' + p.color;
+  return cam;
+}
+
+function fmtPago(s){
+  if(!s) return '—';
+  if(s.indexOf('PayPal')!==-1) return '💳 PayPal';
+  if(s.indexOf('izum')!==-1)   return '📱 Bizum';
+  return s;
+}
+
+function fmtPara(s){
+  return (s||'—').replace(/[👨👩👦]\s*/gu,'').trim();
+}
+
+function stats(){
+  document.getElementById('st-total').textContent = todos.length;
+  document.getElementById('st-pend').textContent  = todos.filter(function(p){return p.estado==='Pendiente';}).length;
+  document.getElementById('st-env').textContent   = todos.filter(function(p){return p.estado==='Enviado';}).length;
+  document.getElementById('st-ok').textContent    = todos.filter(function(p){return p.estado==='Entregado';}).length;
+}
+
+function render(){
+  var cont = document.getElementById('tcont');
+  var f = filtro==='todos' ? todos : todos.filter(function(p){return p.estado===filtro;});
+
+  if(f.length===0){
+    var msg = filtro==='todos'
+      ? '📭 Aún no hay pedidos.<br>Cuando alguien complete el formulario aparecerán aquí.'
+      : '📭 No hay pedidos con estado "'+filtro+'".';
+    cont.innerHTML='<div class="empty">'+msg+'</div>';
+    return;
+  }
+
+  var html='<table><thead><tr>'+
+    '<th>#</th><th>Fecha</th><th>Camiseta</th>'+
+    '<th>Para / Talla</th><th>Destinatario</th>'+
+    '<th>Email</th><th>Pago</th><th>Estado</th>'+
+    '</tr></thead><tbody>';
+
+  var lista = f.slice().reverse();
+  lista.forEach(function(p,i){
+    var cam  = fmtCamiseta(p);
+    var pers = (p.nomTxt?'✍️ '+p.nomTxt:'') + (p.numVal?' #'+p.numVal:'');
+    var did  = 'det'+i;
+    var num  = lista.length-i;
+
+    html +=
+      '<tr class="drow" onclick="tog(\''+did+'\')">'+
+        '<td style="color:#bbb;font-size:11px">'+num+'</td>'+
+        '<td style="white-space:nowrap;font-size:11px">'+(p.fecha.split(' ')[0]||'—')+'</td>'+
+        '<td>'+
+          '<div class="cam-name">'+cam+'</div>'+
+          (pers?'<div class="cam-sub">'+pers+'</div>':'')+
+        '</td>'+
+        '<td>'+
+          '<b>'+fmtPara(p.para)+'</b><br>'+
+          '<span style="color:#c0392b;font-weight:700;font-size:13px">'+(p.talla||'—')+'</span>'+
+        '</td>'+
+        '<td>'+
+          (p.dest||'—')+'<br>'+
+          '<span style="color:#888;font-size:11px">'+(p.loc||'')+(p.pais?', '+p.pais:'')+'</span>'+
+        '</td>'+
+        '<td style="font-size:11px">'+
+          (p.email
+            ? '<a href="mailto:'+p.email+'" style="color:#2980b9;text-decoration:none">'+p.email+'</a>'
+            : '—')+
+        '</td>'+
+        '<td style="white-space:nowrap">'+fmtPago(p.pago)+'</td>'+
+        '<td><span class="badge '+bc(p.estado)+'">'+p.estado+'</span></td>'+
+      '</tr>'+
+      '<tr class="det-row" id="'+did+'"><td colspan="8">'+
+        '<div class="det-grid">'+
+          '<div><b>Tipo:</b> '+(p.tipo||'—').replace(/[^\w\sáéíóúñÁÉÍÓÚÑ()\/]/g,'').trim()+'</div>'+
+          '<div><b>Teléfono:</b> '+(p.tel||'—')+'</div>'+
+          '<div><b>Email:</b> '+(p.email||'—')+'</div>'+
+          '<div><b>Dirección:</b> '+(p.dir||'—')+'</div>'+
+          '<div><b>CP / Localidad:</b> '+(p.cp||'—')+' '+(p.loc||'')+'</div>'+
+          '<div><b>Provincia / País:</b> '+(p.prov||'—')+' / '+(p.pais||'—')+'</div>'+
+          (p.nomTxt?'<div><b>Nombre en camisa:</b> '+p.nomTxt+'</div>':'')+
+          (p.numVal?'<div><b>Número en camisa:</b> '+p.numVal+'</div>':'')+
+          (p.color?'<div><b>Color pedido:</b> '+p.color+'</div>':'')+
+          (p.obs?'<div style="grid-column:1/-1"><b>Observaciones:</b> '+p.obs+'</div>':'')+
+          '<div><b>Método pago:</b> '+fmtPago(p.pago)+'</div>'+
+        '</div>'+
+      '</td></tr>';
+  });
+
+  html += '</tbody></table>';
+  cont.innerHTML = html;
+}
+
+function tog(id){
+  var el=document.getElementById(id);
+  if(el) el.style.display = el.style.display==='table-row'?'none':'table-row';
+}
+
+function filtrar(f,el){
+  filtro=f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');
+  render();
+}
+
+function cargar(){
+  var btn=document.getElementById('btnRef');
+  btn.disabled=true;
+  btn.textContent='⏳ Cargando...';
+
+  var script=document.createElement('script');
+  window._cb=function(data){
+    try{document.head.removeChild(script);}catch(e){}
+    if(data.error){
+      document.getElementById('tcont').innerHTML=
+        '<div class="empty">⚠️ Error API: '+data.error+'</div>';
+    } else {
+      todos=data.pedidos||[];
+      todos.forEach(function(p){if(!p.estado)p.estado='Pendiente';});
+      stats(); render();
+      document.getElementById('lupd').textContent=
+        'Última actualización: '+new Date().toLocaleTimeString('es-ES');
+    }
+    btn.disabled=false; btn.textContent='🔄 Actualizar';
+  };
+
+  script.src=API+'?callback=_cb&t='+Date.now();
+  script.onerror=function(){
+    try{document.head.removeChild(script);}catch(e){}
+    fetch(API+'?t='+Date.now())
+      .then(function(r){return r.json();})
+      .then(function(data){
+        todos=data.pedidos||[];
+        todos.forEach(function(p){if(!p.estado)p.estado='Pendiente';});
+        stats(); render();
+        document.getElementById('lupd').textContent=
+          'Última actualización: '+new Date().toLocaleTimeString('es-ES');
+      })
+      .catch(function(){
+        document.getElementById('tcont').innerHTML=
+          '<div class="empty">⚠️ No se pudo conectar. Verifica el Apps Script.</div>';
+        ['st-total','st-pend','st-env','st-ok'].forEach(function(id){
+          document.getElementById(id).textContent='0';
+        });
+      });
+    btn.disabled=false; btn.textContent='🔄 Actualizar';
+  };
+  document.head.appendChild(script);
+}
+
+cargar();
+setInterval(cargar,60000);
+</script>
+</body>
+</html>
